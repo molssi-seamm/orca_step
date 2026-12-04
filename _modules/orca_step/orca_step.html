@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>orca_step.orca_step &#8212; SEAMM ORCA Plug-in 2026.11.26 documentation</title>
+    <title>orca_step.orca_step &#8212; SEAMM ORCA Plug-in 2026.12.4 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e5385ca6"></script>
+    <script src="../../_static/documentation_options.js?v=de6ca7ee"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.26" />
+  <meta name="docsearch:version" content="2026.12.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -499,6 +499,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.resources</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
@@ -590,6 +591,44 @@
                 <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="o">==</span> <span class="n">base</span><span class="o">.</span><span class="n">upper</span><span class="p">():</span>
                     <span class="k">return</span> <span class="n">name</span><span class="p">,</span> <span class="n">keyword</span>
     <span class="k">return</span> <span class="n">method</span><span class="p">,</span> <span class="s2">""</span></div>
+
+
+
+<span class="c1">#: ORCA's dispersion keywords, and the suffix each gives a functional in the model</span>
+<span class="c1">#: chemistry ("D3" is ORCA's spelling of D3BJ)</span>
+<span class="n">_DISPERSION_KEYWORDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"D4"</span><span class="p">:</span> <span class="s2">"-D4"</span><span class="p">,</span>
+    <span class="s2">"D3BJ"</span><span class="p">:</span> <span class="s2">"-D3BJ"</span><span class="p">,</span>
+    <span class="s2">"D3"</span><span class="p">:</span> <span class="s2">"-D3BJ"</span><span class="p">,</span>
+    <span class="s2">"D3ZERO"</span><span class="p">:</span> <span class="s2">"-D3ZERO"</span><span class="p">,</span>
+    <span class="s2">"D2"</span><span class="p">:</span> <span class="s2">"-D2"</span><span class="p">,</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="has_dispersion">
+<a class="viewcode-back" href="../../api/orca_step.html#orca_step.orca_step.has_dispersion">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">has_dispersion</span><span class="p">(</span><span class="n">method</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Whether a method's name already carries a dispersion correction: a</span>
+<span class="sd">    "-D2/-D3.../-D4" suffix or part (wB97X-D3, revDSD-PBEP86-D4/2021) or</span>
+<span class="sd">    VV10 ("-V", "-NL")."""</span>
+    <span class="n">upper</span> <span class="o">=</span> <span class="n">method</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"-D\d"</span><span class="p">,</span> <span class="n">upper</span><span class="p">))</span> <span class="ow">or</span> <span class="n">upper</span><span class="o">.</span><span class="n">endswith</span><span class="p">((</span><span class="s2">"-V"</span><span class="p">,</span> <span class="s2">"-NL"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="dispersion_suffix">
+<a class="viewcode-back" href="../../api/orca_step.html#orca_step.orca_step.dispersion_suffix">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">dispersion_suffix</span><span class="p">(</span><span class="n">extra_keywords</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The model-chemistry suffix ("-D4", "-D3BJ", ...) for the dispersion</span>
+<span class="sd">    correction named in free-text ORCA keywords, or "" if there is none.</span>
+
+<span class="sd">    A functional given with its dispersion in the extra keywords ("PBE0" plus</span>
+<span class="sd">    "D4") is the same calculation as "PBE0-D4", and is labelled so."""</span>
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="p">(</span><span class="n">extra_keywords</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">():</span>
+        <span class="n">suffix</span> <span class="o">=</span> <span class="n">_DISPERSION_KEYWORDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">word</span><span class="o">.</span><span class="n">upper</span><span class="p">())</span>
+        <span class="k">if</span> <span class="n">suffix</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">suffix</span>
+    <span class="k">return</span> <span class="s2">""</span></div>
 
 
 

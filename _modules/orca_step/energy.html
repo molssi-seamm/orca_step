@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>orca_step.energy &#8212; SEAMM ORCA Plug-in 2026.11.26 documentation</title>
+    <title>orca_step.energy &#8212; SEAMM ORCA Plug-in 2026.12.4 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../../_static/documentation_options.js?v=e5385ca6"></script>
+    <script src="../../_static/documentation_options.js?v=de6ca7ee"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.26" />
+  <meta name="docsearch:version" content="2026.12.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1495,6 +1495,12 @@
                 <span class="n">mtype</span> <span class="o">=</span> <span class="p">(</span>
                     <span class="n">orca_step</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"methods"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">raw_method</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">"QC"</span><span class="p">)</span>
                 <span class="p">)</span>
+
+        <span class="c1"># A dispersion correction given in the extra keywords ("PBE0" with "D4")</span>
+        <span class="c1"># is part of the model chemistry: label it as "PBE0-D4", as the Model</span>
+        <span class="c1"># Chemistry would, unless the functional already has its own</span>
+        <span class="k">if</span> <span class="n">mtype</span> <span class="o">==</span> <span class="s2">"DFT"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">orca_step</span><span class="o">.</span><span class="n">has_dispersion</span><span class="p">(</span><span class="n">method</span><span class="p">):</span>
+            <span class="n">method</span> <span class="o">+=</span> <span class="n">orca_step</span><span class="o">.</span><span class="n">dispersion_suffix</span><span class="p">(</span><span class="n">P</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"extra keywords"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
 
         <span class="c1"># The grammar reserves '/' inside a token; alias any that appear in the</span>
         <span class="c1"># method or basis the same way the model-chemistry advertising does</span>

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>orca_step package &#8212; SEAMM ORCA Plug-in 2026.11.26 documentation</title>
+    <title>orca_step package &#8212; SEAMM ORCA Plug-in 2026.12.4 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=e5385ca6"></script>
+    <script src="../_static/documentation_options.js?v=de6ca7ee"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -55,7 +55,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.11.26" />
+  <meta name="docsearch:version" content="2026.12.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -2123,6 +2123,15 @@ without a <code class="docutils literal notranslate"><span class="pre">bse:</spa
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="orca_step.orca_step.dispersion_suffix">
+<span class="sig-prename descclassname"><span class="pre">orca_step.orca_step.</span></span><span class="sig-name descname"><span class="pre">dispersion_suffix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">extra_keywords</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/orca_step/orca_step.html#dispersion_suffix"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#orca_step.orca_step.dispersion_suffix" title="Link to this definition">#</a></dt>
+<dd><p>The model-chemistry suffix (“-D4”, “-D3BJ”, …) for the dispersion
+correction named in free-text ORCA keywords, or “” if there is none.</p>
+<p>A functional given with its dispersion in the extra keywords (“PBE0” plus
+“D4”) is the same calculation as “PBE0-D4”, and is labelled so.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="orca_step.orca_step.dlpno_parent">
 <span class="sig-prename descclassname"><span class="pre">orca_step.orca_step.</span></span><span class="sig-name descname"><span class="pre">dlpno_parent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/orca_step/orca_step.html#dlpno_parent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#orca_step.orca_step.dlpno_parent" title="Link to this definition">#</a></dt>
 <dd><p>The canonical double-hybrid ORCA keyword behind a DLPNO pseudo-functional
@@ -2144,6 +2153,14 @@ None: its ORCA keyword, extra ‘!’ words, ‘%’ blocks and bases.</p>
 <p>A bare name such as <code class="docutils literal notranslate"><span class="pre">orca</span></code> (from orca.ini, or empty to mean the PATH) is
 looked up on the PATH; anything else is returned unchanged. Returns “” if
 ORCA cannot be found.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="orca_step.orca_step.has_dispersion">
+<span class="sig-prename descclassname"><span class="pre">orca_step.orca_step.</span></span><span class="sig-name descname"><span class="pre">has_dispersion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/orca_step/orca_step.html#has_dispersion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#orca_step.orca_step.has_dispersion" title="Link to this definition">#</a></dt>
+<dd><p>Whether a method’s name already carries a dispersion correction: a
+“-D2/-D3…/-D4” suffix or part (wB97X-D3, revDSD-PBEP86-D4/2021) or
+VV10 (“-V”, “-NL”).</p>
 </dd></dl>
 
 <dl class="py function">
@@ -2728,9 +2745,11 @@ Optimization, …), modeled on the MOPAC and Gaussian steps.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.ORCAStep.thermochemistry_reference"><code class="docutils literal notranslate"><span class="pre">ORCAStep.thermochemistry_reference()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.dispersion_suffix"><code class="docutils literal notranslate"><span class="pre">dispersion_suffix()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.dlpno_parent"><code class="docutils literal notranslate"><span class="pre">dlpno_parent()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.f12_variant"><code class="docutils literal notranslate"><span class="pre">f12_variant()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.full_orca_path"><code class="docutils literal notranslate"><span class="pre">full_orca_path()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.has_dispersion"><code class="docutils literal notranslate"><span class="pre">has_dispersion()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.mc_method_alias"><code class="docutils literal notranslate"><span class="pre">mc_method_alias()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.mc_method_unalias"><code class="docutils literal notranslate"><span class="pre">mc_method_unalias()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#orca_step.orca_step.method_has_analytic_hessian"><code class="docutils literal notranslate"><span class="pre">method_has_analytic_hessian()</span></code></a></li>
