@@ -6,6 +6,7 @@ import configparser
 import importlib.resources
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 
@@ -92,6 +93,38 @@ def split_dispersion(method):
                 if name.upper() == base.upper():
                     return name, keyword
     return method, ""
+
+
+#: ORCA's dispersion keywords, and the suffix each gives a functional in the model
+#: chemistry ("D3" is ORCA's spelling of D3BJ)
+_DISPERSION_KEYWORDS = {
+    "D4": "-D4",
+    "D3BJ": "-D3BJ",
+    "D3": "-D3BJ",
+    "D3ZERO": "-D3ZERO",
+    "D2": "-D2",
+}
+
+
+def has_dispersion(method):
+    """Whether a method's name already carries a dispersion correction: a
+    "-D2/-D3.../-D4" suffix or part (wB97X-D3, revDSD-PBEP86-D4/2021) or
+    VV10 ("-V", "-NL")."""
+    upper = method.upper()
+    return bool(re.search(r"-D\d", upper)) or upper.endswith(("-V", "-NL"))
+
+
+def dispersion_suffix(extra_keywords):
+    """The model-chemistry suffix ("-D4", "-D3BJ", ...) for the dispersion
+    correction named in free-text ORCA keywords, or "" if there is none.
+
+    A functional given with its dispersion in the extra keywords ("PBE0" plus
+    "D4") is the same calculation as "PBE0-D4", and is labelled so."""
+    for word in (extra_keywords or "").split():
+        suffix = _DISPERSION_KEYWORDS.get(word.upper())
+        if suffix:
+            return suffix
+    return ""
 
 
 def mc_method_alias(functional):

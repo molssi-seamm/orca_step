@@ -974,6 +974,12 @@ class Energy(orca_step.ORCABase):
                     orca_step.metadata["methods"].get(raw_method, {}).get("type", "QC")
                 )
 
+        # A dispersion correction given in the extra keywords ("PBE0" with "D4")
+        # is part of the model chemistry: label it as "PBE0-D4", as the Model
+        # Chemistry would, unless the functional already has its own
+        if mtype == "DFT" and not orca_step.has_dispersion(method):
+            method += orca_step.dispersion_suffix(P.get("extra keywords", ""))
+
         # The grammar reserves '/' inside a token; alias any that appear in the
         # method or basis the same way the model-chemistry advertising does
         # (see `mc_method_alias`), so the string is unambiguous on its own
