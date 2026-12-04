@@ -1,6 +1,15 @@
 =======
 History
 =======
+2026.12.4 -- Bugfix: a dispersion correction in the extra keywords is part of the label
+    * A functional given with its dispersion correction in the extra keywords (PBE0
+      with "D4") was labelled with the functional alone (DFT@PBE0/def2-TZVPP), so its
+      results were stored under a level of theory without the correction. They are
+      now labelled as the Model Chemistry labels the same calculation
+      (DFT@PBE0-D4/def2-TZVPP); "D3" is ORCA's D3BJ. A functional that has its own
+      dispersion (wB97X-D3, wB97X-V, revDSD-PBEP86-D4/2021) keeps its name. The
+      settings fingerprints, taken from the input, are unchanged.
+
 2026.11.26 -- The MDI engine keeps a reference guess and can tighten its SCF
     * The ORCA MDI engine answers SAVE_GUESS (keep the last SCF's orbitals) and
       RESTORE_GUESS (start the next SCF from them), so the points of a finite

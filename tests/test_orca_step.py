@@ -798,6 +798,48 @@ def test_model_string_explicit_dft():
     assert node._model_string(P) == "DFT@B3LYP/def2-SVP"
 
 
+@pytest.mark.parametrize(
+    "functional, extra, expected",
+    [
+        ("PBE0", "D4", "PBE0-D4"),
+        ("PBE0", "DEFGRID3 d4", "PBE0-D4"),
+        ("B3LYP", "D3BJ", "B3LYP-D3BJ"),
+        ("B3LYP", "D3", "B3LYP-D3BJ"),  # ORCA's D3 is D3BJ
+        ("B2PLYP", "D3ZERO", "B2PLYP-D3ZERO"),
+        ("PBE0", "TightOpt", "PBE0"),
+        ("PBE0", "", "PBE0"),
+        ("WB97X-D3", "D4", "WB97X-D3"),  # already has its own
+        ("WB97X-V", "D4", "WB97X-V"),
+        ("REVDSD-PBEP86-D4/2021", "D4", "REVDSD-PBEP86-D4_2021"),
+    ],
+)
+def test_model_string_dispersion_from_extra_keywords(functional, extra, expected):
+    """A dispersion correction given in the extra keywords is part of the
+    label, as when it comes with the Model Chemistry ("PBE0-D4")."""
+    node = orca_step.Energy()
+    P = {
+        "use model chemistry": "no",
+        "method": "DFT",
+        "functional": functional,
+        "basis": "def2-TZVPP",
+        "basis set extrapolation": "none",
+        "extra keywords": extra,
+    }
+    assert node._model_string(P) == f"DFT@{expected}/def2-TZVPP"
+
+
+def test_model_string_dispersion_not_added_to_non_dft():
+    node = orca_step.Energy()
+    P = {
+        "use model chemistry": "no",
+        "method": "HF",
+        "basis": "6-31G*",
+        "basis set extrapolation": "none",
+        "extra keywords": "D3BJ",
+    }
+    assert node._model_string(P) == "QC@HF/6-31G*"
+
+
 def test_model_string_explicit_non_dft():
     """A non-DFT method (e.g. HF) is typed from metadata['methods']."""
     node = orca_step.Energy()

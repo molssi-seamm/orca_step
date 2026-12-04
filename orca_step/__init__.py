@@ -36,7 +36,9 @@ from .orca import ORCA  # noqa: F401
 from .tk_orca import TkORCA  # noqa: F401
 from .orca_step import ORCAStep  # noqa: F401
 from .orca_step import (  # noqa: F401
+    dispersion_suffix,
     dlpno_parent,
+    has_dispersion,
     mc_method_alias,
     mc_method_unalias,
     method_has_analytic_hessian,
