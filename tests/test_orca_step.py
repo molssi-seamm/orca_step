@@ -470,6 +470,58 @@ def test_find_previous_wavefunction_skips_nodes_without_one(tmp_path):
     assert found == tmp_path / "with_gbw" / "orca.gbw"
 
 
+class _FakeNode:
+    """A stand-in for a flowchart node: a directory, the nodes before it, the
+    step it belongs to, and optionally a sub-flowchart of its own."""
+
+    def __init__(self, directory=None, previous=(), parent=None, substeps=None):
+        self.directory = directory
+        self._previous = list(previous)
+        self.parent = parent
+        if substeps is not None:
+            self.subflowchart = SimpleNamespace(get_nodes=lambda: list(substeps))
+
+    def previous_nodes(self):
+        return self._previous
+
+
+def test_find_previous_wavefunction_in_an_earlier_orca_step(tmp_path):
+    """From the first sub-step of an ORCA step, 'Previous wavefunction' reaches
+    the last sub-step of the ORCA step before it (SEAMM job 6222: 3.1 found
+    nothing although 2/1, 2/2 and 2/3 had orbitals)."""
+    for name in ("2-1", "2-2", "2-3"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "orca.gbw").write_bytes(name.encode())
+    start_2 = _FakeNode(str(tmp_path / "2-0"))
+    substeps_2 = [start_2] + [_FakeNode(str(tmp_path / f"2-{i}")) for i in (1, 2, 3)]
+    orca_2 = _FakeNode(str(tmp_path / "2"), substeps=substeps_2)
+    smiles = _FakeNode(str(tmp_path / "1"))
+    orca_3 = _FakeNode(str(tmp_path / "3"), previous=[orca_2, smiles])
+
+    node = orca_step.Energy()
+    node.previous_nodes = lambda: [_FakeNode(str(tmp_path / "3-0"))]
+    node.parent = orca_3
+    assert node._find_previous_wavefunction() == tmp_path / "2-3" / "orca.gbw"
+
+    # The latest sub-step that left orbitals
+    (tmp_path / "2-3" / "orca.gbw").unlink()
+    assert node._find_previous_wavefunction() == tmp_path / "2-2" / "orca.gbw"
+
+
+def test_find_previous_wavefunction_prefers_its_own_orca_step(tmp_path):
+    """An earlier sub-step of the same ORCA step is nearer than any earlier ORCA
+    step."""
+    for name in ("2-3", "3-1"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "orca.gbw").write_bytes(name.encode())
+    orca_2 = _FakeNode(str(tmp_path / "2"), substeps=[_FakeNode(str(tmp_path / "2-3"))])
+    orca_3 = _FakeNode(str(tmp_path / "3"), previous=[orca_2])
+    node = orca_step.Energy()
+    node.previous_nodes = lambda: [_FakeNode(str(tmp_path / "3-1"))]
+    node.parent = orca_3
+    assert node._find_previous_wavefunction() == tmp_path / "3-1" / "orca.gbw"
+
+
 def test_find_previous_wavefunction_none_without_flowchart():
     """A standalone node (no flowchart, as in most of these tests) has no
     graph to walk, so this returns None rather than raising."""
