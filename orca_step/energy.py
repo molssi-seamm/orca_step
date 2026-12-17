@@ -91,6 +91,35 @@ _EXCHANGE_SCHEME_KEYWORDS = {"RIJCOSX", "COSX", "NOCOSX", "RIJK", "RIJONX", "NOR
 # and must not be passed through to ORCA unchecked: ORCA rejects an unknown
 # '%scf Guess' token with a bare "Invalid assignment in SCF block" error, with
 # no indication of which SEAMM control caused it.
+# How deep to follow enclosing steps and sub-flowcharts when looking for an earlier
+# step's orbitals.
+_MAX_DEPTH = 10
+
+
+def _latest_gbw(node, depth=0):
+    """The 'orca.gbw' a step left, or that the last of its sub-steps to run left,
+    e.g. the last Energy or Optimization sub-step of an ORCA step; None if none.
+    """
+    try:
+        gbw = Path(node.directory) / "orca.gbw"
+    except Exception:
+        gbw = None
+    if gbw is not None and gbw.exists():
+        return gbw
+    subflowchart = getattr(node, "subflowchart", None)
+    if subflowchart is None or depth >= _MAX_DEPTH:
+        return None
+    try:
+        nodes = subflowchart.get_nodes()
+    except Exception:
+        return None
+    for subnode in reversed(nodes):
+        gbw = _latest_gbw(subnode, depth + 1)
+        if gbw is not None:
+            return gbw
+    return None
+
+
 # The name the starting orbitals are staged under for 'Guess MORead'. It must not be
 # the run's own 'orca.gbw': ORCA's guess program writes that file before it reads
 # the %moinp file, so it would find no orbitals.
@@ -779,27 +808,33 @@ class Energy(orca_step.ORCABase):
         no earlier step left one.
 
         Walks the execution graph backward (nearest first, via
-        ``previous_nodes``); any node type is considered -- a non-ORCA
-        predecessor simply has no 'orca.gbw' in its directory and is skipped.
-        This only reaches a *different, preceding* node in the flowchart --
-        it cannot seed across iterations of the same node inside a Loop
-        (which gets a fresh directory each iteration; see
-        ``loop_step.loop``). For that, use 'Specified orbitals' with
-        'Save orbital checkpoint' instead. Returns None (rather than
-        raising) when this node has no flowchart to walk, e.g. a node built
-        standalone for testing.
+        ``previous_nodes``), first within this step's own sub-flowchart, then
+        out through the enclosing steps (e.g. from an Energy sub-step to its
+        ORCA step, and on to the steps before that). A preceding step with a
+        sub-flowchart, such as an earlier ORCA step, is searched from its last
+        sub-step back. Any node type is considered -- a non-ORCA predecessor
+        simply has no 'orca.gbw' in its directory and is skipped.
+
+        This only reaches *preceding* nodes in the flowchart -- it cannot seed
+        across iterations of the same node inside a Loop (which gets a fresh
+        directory each iteration; see ``loop_step.loop``). For that, use
+        'Specified orbitals' with 'Save orbital checkpoint' instead. Returns
+        None (rather than raising) when this node has no flowchart to walk,
+        e.g. a node built standalone for testing.
         """
-        try:
-            previous_nodes = self.previous_nodes()
-        except Exception:
-            return None
-        for node in previous_nodes:
+        node = self
+        for _ in range(_MAX_DEPTH):
+            if node is None:
+                break
             try:
-                gbw = Path(node.directory) / "orca.gbw"
+                previous_nodes = node.previous_nodes()
             except Exception:
-                continue
-            if gbw.exists():
-                return gbw
+                previous_nodes = []
+            for previous in previous_nodes:
+                gbw = _latest_gbw(previous)
+                if gbw is not None:
+                    return gbw
+            node = getattr(node, "parent", None)
         return None
 
     def _resolve_checkpoint_path(self, name, configuration, read_only=False):

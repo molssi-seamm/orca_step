@@ -1,6 +1,13 @@
 =======
 History
 =======
+2026.12.17.1 -- Bugfix: 'Previous wavefunction' from an earlier ORCA step
+    * 'Previous wavefunction' found only the orbitals of an earlier sub-step of
+      the same ORCA step. In the first sub-step of a later ORCA step it found
+      nothing and stopped with an error. It now also looks through the steps
+      before the ORCA step, searching an earlier ORCA step from its last sub-step
+      back.
+
 2026.12.17 -- Bugfix: 'Previous wavefunction' and 'Specified orbitals' guesses
     * An initial guess of 'Previous wavefunction' or 'Specified orbitals' always failed
       with "No orbitals were found in the gbw file". The starting orbitals were given
