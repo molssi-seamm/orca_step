@@ -1,6 +1,13 @@
 =======
 History
 =======
+2026.12.17 -- Bugfix: 'Previous wavefunction' and 'Specified orbitals' guesses
+    * An initial guess of 'Previous wavefunction' or 'Specified orbitals' always failed
+      with "No orbitals were found in the gbw file". The starting orbitals were given
+      to ORCA as 'orca.gbw', the run's own orbital file, which ORCA's guess program
+      writes before it reads the starting orbitals. They are now staged as
+      'seamm_guess.gbw'.
+
 2026.12.4 -- Bugfix: a dispersion correction in the extra keywords is part of the label
     * A functional given with its dispersion correction in the extra keywords (PBE0
       with "D4") was labelled with the functional alone (DFT@PBE0/def2-TZVPP), so its
