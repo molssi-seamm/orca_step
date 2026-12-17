@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>orca_step.energy &#8212; SEAMM ORCA Plug-in 2026.12.17 documentation</title>
+    <title>orca_step.energy &#8212; SEAMM ORCA Plug-in 2026.12.17.1 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=db5aec5d"></script>
+    <script src="../../_static/documentation_options.js?v=874bfb2b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.17" />
+  <meta name="docsearch:version" content="2026.12.17.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -587,6 +587,35 @@
 <span class="c1"># and must not be passed through to ORCA unchecked: ORCA rejects an unknown</span>
 <span class="c1"># '%scf Guess' token with a bare "Invalid assignment in SCF block" error, with</span>
 <span class="c1"># no indication of which SEAMM control caused it.</span>
+<span class="c1"># How deep to follow enclosing steps and sub-flowcharts when looking for an earlier</span>
+<span class="c1"># step's orbitals.</span>
+<span class="n">_MAX_DEPTH</span> <span class="o">=</span> <span class="mi">10</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_latest_gbw</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The 'orca.gbw' a step left, or that the last of its sub-steps to run left,</span>
+<span class="sd">    e.g. the last Energy or Optimization sub-step of an ORCA step; None if none.</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">gbw</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"orca.gbw"</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">gbw</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">gbw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">gbw</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">gbw</span>
+    <span class="n">subflowchart</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s2">"subflowchart"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">subflowchart</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">depth</span> <span class="o">&gt;=</span> <span class="n">_MAX_DEPTH</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">nodes</span> <span class="o">=</span> <span class="n">subflowchart</span><span class="o">.</span><span class="n">get_nodes</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">subnode</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">nodes</span><span class="p">):</span>
+        <span class="n">gbw</span> <span class="o">=</span> <span class="n">_latest_gbw</span><span class="p">(</span><span class="n">subnode</span><span class="p">,</span> <span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">gbw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">gbw</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+
 <span class="c1"># The name the starting orbitals are staged under for 'Guess MORead'. It must not be</span>
 <span class="c1"># the run's own 'orca.gbw': ORCA's guess program writes that file before it reads</span>
 <span class="c1"># the %moinp file, so it would find no orbitals.</span>
@@ -1301,27 +1330,33 @@
 <span class="sd">        no earlier step left one.</span>
 
 <span class="sd">        Walks the execution graph backward (nearest first, via</span>
-<span class="sd">        ``previous_nodes``); any node type is considered -- a non-ORCA</span>
-<span class="sd">        predecessor simply has no 'orca.gbw' in its directory and is skipped.</span>
-<span class="sd">        This only reaches a *different, preceding* node in the flowchart --</span>
-<span class="sd">        it cannot seed across iterations of the same node inside a Loop</span>
-<span class="sd">        (which gets a fresh directory each iteration; see</span>
-<span class="sd">        ``loop_step.loop``). For that, use 'Specified orbitals' with</span>
-<span class="sd">        'Save orbital checkpoint' instead. Returns None (rather than</span>
-<span class="sd">        raising) when this node has no flowchart to walk, e.g. a node built</span>
-<span class="sd">        standalone for testing.</span>
+<span class="sd">        ``previous_nodes``), first within this step's own sub-flowchart, then</span>
+<span class="sd">        out through the enclosing steps (e.g. from an Energy sub-step to its</span>
+<span class="sd">        ORCA step, and on to the steps before that). A preceding step with a</span>
+<span class="sd">        sub-flowchart, such as an earlier ORCA step, is searched from its last</span>
+<span class="sd">        sub-step back. Any node type is considered -- a non-ORCA predecessor</span>
+<span class="sd">        simply has no 'orca.gbw' in its directory and is skipped.</span>
+
+<span class="sd">        This only reaches *preceding* nodes in the flowchart -- it cannot seed</span>
+<span class="sd">        across iterations of the same node inside a Loop (which gets a fresh</span>
+<span class="sd">        directory each iteration; see ``loop_step.loop``). For that, use</span>
+<span class="sd">        'Specified orbitals' with 'Save orbital checkpoint' instead. Returns</span>
+<span class="sd">        None (rather than raising) when this node has no flowchart to walk,</span>
+<span class="sd">        e.g. a node built standalone for testing.</span>
 <span class="sd">        """</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">previous_nodes</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">previous_nodes</span><span class="p">()</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">previous_nodes</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_MAX_DEPTH</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">node</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">break</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="n">gbw</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">directory</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"orca.gbw"</span>
+                <span class="n">previous_nodes</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">previous_nodes</span><span class="p">()</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-                <span class="k">continue</span>
-            <span class="k">if</span> <span class="n">gbw</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="k">return</span> <span class="n">gbw</span>
+                <span class="n">previous_nodes</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">previous</span> <span class="ow">in</span> <span class="n">previous_nodes</span><span class="p">:</span>
+                <span class="n">gbw</span> <span class="o">=</span> <span class="n">_latest_gbw</span><span class="p">(</span><span class="n">previous</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">gbw</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="n">gbw</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="s2">"parent"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_checkpoint_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">configuration</span><span class="p">,</span> <span class="n">read_only</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>

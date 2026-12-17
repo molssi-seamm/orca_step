@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>History &#8212; SEAMM ORCA Plug-in 2026.12.17 documentation</title>
+    <title>History &#8212; SEAMM ORCA Plug-in 2026.12.17.1 documentation</title>
   
   
   
@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=db5aec5d"></script>
+    <script src="_static/documentation_options.js?v=874bfb2b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -54,7 +54,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2026.12.17" />
+  <meta name="docsearch:version" content="2026.12.17.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -511,6 +511,14 @@
   <section id="history">
 <h1>History<a class="headerlink" href="#history" title="Link to this heading">#</a></h1>
 <dl class="simple">
+<dt>2026.12.17.1 – Bugfix: ‘Previous wavefunction’ from an earlier ORCA step</dt><dd><ul class="simple">
+<li><p>‘Previous wavefunction’ found only the orbitals of an earlier sub-step of
+the same ORCA step. In the first sub-step of a later ORCA step it found
+nothing and stopped with an error. It now also looks through the steps
+before the ORCA step, searching an earlier ORCA step from its last sub-step
+back.</p></li>
+</ul>
+</dd>
 <dt>2026.12.17 – Bugfix: ‘Previous wavefunction’ and ‘Specified orbitals’ guesses</dt><dd><ul class="simple">
 <li><p>An initial guess of ‘Previous wavefunction’ or ‘Specified orbitals’ always failed
 with “No orbitals were found in the gbw file”. The starting orbitals were given
