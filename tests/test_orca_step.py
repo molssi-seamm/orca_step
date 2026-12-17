@@ -444,7 +444,10 @@ def test_extra_input_specified_orbitals_other_job(tmp_path):
     }
     blocks, files = node.extra_input(P)
     assert "Guess MORead" in blocks
-    assert files["orca.gbw"] == b"other-job-orbitals"
+    # Not 'orca.gbw', which ORCA's guess program overwrites before reading it
+    assert '%moinp "seamm_guess.gbw"' in blocks
+    assert "orca.gbw" not in files
+    assert files["seamm_guess.gbw"] == b"other-job-orbitals"
 
 
 def test_find_previous_wavefunction_skips_nodes_without_one(tmp_path):
@@ -486,9 +489,9 @@ def test_extra_input_previous_wavefunction_found(tmp_path):
     node.previous_nodes = lambda: [_PrevNode()]
     P = {**_extra_input_base(), "initial guess": "Previous wavefunction"}
     blocks, files = node.extra_input(P)
-    assert '%moinp "orca.gbw"' in blocks
+    assert '%moinp "seamm_guess.gbw"' in blocks
     assert "Guess MORead" in blocks
-    assert files["orca.gbw"] == b"prev-step-orbitals"
+    assert files["seamm_guess.gbw"] == b"prev-step-orbitals"
 
 
 def test_extra_input_previous_wavefunction_missing_raises():
@@ -529,9 +532,9 @@ def test_extra_input_specified_wavefunction_found(tmp_path):
 
     P = {**_extra_input_base(), "initial guess": "Specified orbitals"}
     blocks, files = node.extra_input(P)
-    assert '%moinp "orca.gbw"' in blocks
+    assert '%moinp "seamm_guess.gbw"' in blocks
     assert "Guess MORead" in blocks
-    assert files["orca.gbw"] == b"specified-orbitals-data"
+    assert files["seamm_guess.gbw"] == b"specified-orbitals-data"
 
 
 def test_extra_input_specified_wavefunction_missing_raises(tmp_path):
@@ -573,7 +576,7 @@ def test_extra_input_specified_orbitals_custom_name(tmp_path):
         "specified orbitals": "my_seed",
     }
     blocks, files = node.extra_input(P)
-    assert files["orca.gbw"] == b"named-seed-data"
+    assert files["seamm_guess.gbw"] == b"named-seed-data"
 
 
 def test_checkpoint_save_then_specified_wavefunction_round_trip(tmp_path):
@@ -603,7 +606,7 @@ def test_checkpoint_save_then_specified_wavefunction_round_trip(tmp_path):
     blocks, files = node.extra_input(
         {**_extra_input_base(), "initial guess": "Specified orbitals"}
     )
-    assert files["orca.gbw"] == b"small-basis-orbitals"
+    assert files["seamm_guess.gbw"] == b"small-basis-orbitals"
     assert "Guess MORead" in blocks
 
 

@@ -91,6 +91,11 @@ _EXCHANGE_SCHEME_KEYWORDS = {"RIJCOSX", "COSX", "NOCOSX", "RIJK", "RIJONX", "NOR
 # and must not be passed through to ORCA unchecked: ORCA rejects an unknown
 # '%scf Guess' token with a bare "Invalid assignment in SCF block" error, with
 # no indication of which SEAMM control caused it.
+# The name the starting orbitals are staged under for 'Guess MORead'. It must not be
+# the run's own 'orca.gbw': ORCA's guess program writes that file before it reads
+# the %moinp file, so it would find no orbitals.
+GUESS_GBW = "seamm_guess.gbw"
+
 _ORCA_GUESS_KEYWORDS = {"Hueckel", "HCore", "PAtom", "PModel", "SAD", "SADNO"}
 
 
@@ -676,8 +681,8 @@ class Energy(orca_step.ORCABase):
                 source = candidate if candidate.exists() else None
 
             if source is not None:
-                files["orca.gbw"] = source.read_bytes()
-                blocks.append('%moinp "orca.gbw"')
+                files[GUESS_GBW] = source.read_bytes()
+                blocks.append(f'%moinp "{GUESS_GBW}"')
                 scf_lines.append("  Guess MORead")
             else:
                 fallback = P.get("if wavefunction not found", "Throw an error")
