@@ -1,6 +1,13 @@
 =======
 History
 =======
+2026.12.22 -- TCP_NODELAY for the MDI engine
+    * The ORCA MDI engine sets TCP_NODELAY on its connection to SEAMM. MDI writes each
+      message as a header and then a body, so on Linux every command and its reply
+      waited ~82 ms for delayed acknowledgements; with seamm-mdi 2026.12.22 setting it
+      on the driver's end, a round trip takes 0.04 ms. SEAMM_MDI_NODELAY=0 turns it
+      off.
+
 2026.12.17.1 -- Bugfix: 'Previous wavefunction' from an earlier ORCA step
     * 'Previous wavefunction' found only the orbitals of an earlier sub-step of
       the same ORCA step. In the first sub-step of a later ORCA step it found
